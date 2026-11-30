@@ -9,5 +9,6 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class Foto {
 	private Integer id;
-	private String nombre; 
+	private String url;
+	private Integer orden; 
 }

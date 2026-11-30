@@ -11,10 +11,10 @@
 	</div>
 </header>
 
-<!-- botones generados con los generos de la BD (si anaden "Infantil" sale solo) -->
+<!-- botones generados con los generos de la BD (si anaden "Infantil" sale solo; se oculta el id 6 "Catálogo") -->
 <nav th:fragment="menu" class="menuGeneros">
 	<ul>
-		<li th:each="g : ${generos}">
+		<li th:each="g : ${generos}" th:if="${g.id != 6}">
 			<a th:href="@{/prendas(genero=${g.id})}" th:text="${g.nombre}"
 				th:classappend="${g.id == generoActual} ? 'activo'">Genero</a>
 		</li>

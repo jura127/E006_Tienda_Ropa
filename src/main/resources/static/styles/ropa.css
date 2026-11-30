@@ -284,14 +284,15 @@ main {
 .prendaFoto {
 	position: relative;
 	aspect-ratio: 1 / 1;
-	background: var(--gris);
+	background: var(--blanco);
+	border: 1px solid var(--borde);
 	overflow: hidden;
 }
 
 .prendaFoto img {
 	width: 100%;
 	height: 100%;
-	object-fit: cover;
+	object-fit: contain;
 	transition: transform .35s;
 }
 
@@ -325,7 +326,7 @@ main {
 	width: 44px;
 	height: 44px;
 	padding: 0;
-	background: var(--gris);
+	background: var(--blanco);
 	border: 0;
 	border-bottom: 3px solid transparent;
 	cursor: pointer;
@@ -334,7 +335,7 @@ main {
 .miniatura img {
 	width: 100%;
 	height: 100%;
-	object-fit: cover;
+	object-fit: contain;
 	display: block;
 }
 
@@ -441,6 +442,10 @@ footer {
 	.filtros {
 		grid-template-columns: 1fr 1fr;
 	}
+	
+	#formSubirFoto {
+		grid-template-columns: 1fr 1fr;
+	}
 }
 
 @media (max-width: 720px) {
@@ -452,6 +457,10 @@ footer {
 	.menuGeneros {
 		padding-left: 16px;
 		padding-right: 16px;
+	}
+	
+	#formSubirFoto {
+		grid-template-columns: 1fr;
 	}
 
 	.rejilla {
@@ -481,4 +490,82 @@ footer {
 	.titulo h1 {
 		font-size: 2rem;
 	}
+}
+
+
+/* ---------- SUBIDA DE FOTOS ---------- */
+.subidaFotos {
+	margin-bottom: 20px;
+	padding: 20px;
+	border: 1px dashed var(--negro);
+	background: var(--blanco);
+}
+
+.subidaFotos h2 {
+	font-size: .8rem;
+	font-weight: 800;
+	text-transform: uppercase;
+	letter-spacing: .08em;
+	margin-bottom: 14px;
+}
+
+#formSubirFoto {
+	display: grid;
+	grid-template-columns: 1fr 1fr 2fr auto;
+	gap: 16px;
+	align-items: end;
+}
+
+.subidaFotos input[type="file"] {
+	padding: 9px 12px;
+	font-size: .8rem;
+	cursor: pointer;
+}
+
+.subidaFotos input[type="file"]::file-selector-button {
+	margin-right: 12px;
+	padding: 6px 12px;
+	border: 0;
+	background: var(--negro);
+	color: var(--blanco);
+	font: inherit;
+	font-size: .7rem;
+	font-weight: 800;
+	letter-spacing: .08em;
+	text-transform: uppercase;
+	cursor: pointer;
+}
+
+#msgSubida {
+	margin-top: 12px;
+	font-size: .85rem;
+	font-weight: 600;
+}
+
+#msgSubida:empty {
+	display: none;
+}
+#msgSubida a {
+	font-weight: 700;
+	text-decoration: underline;
+}
+
+#msgSubida button {
+	margin-left: 8px;
+	height: 32px;
+	padding: 0 14px;
+	background: var(--negro);
+	color: var(--blanco);
+	border: 0;
+	font: inherit;
+	font-size: .7rem;
+	font-weight: 800;
+	letter-spacing: .08em;
+	text-transform: uppercase;
+	cursor: pointer;
+	vertical-align: middle;
+}
+
+#msgSubida button:hover {
+	background: #333;
 }

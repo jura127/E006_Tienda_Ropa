@@ -1,23 +1,47 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
 <head>
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
 	<title>URBANA - Catálogo</title>
 	<link rel="stylesheet" th:href="@{/styles/ropa.css}">
 </head>
-<body>
+<body th:with="baseFotos=${(urlFotos != null and !#strings.isEmpty(urlFotos)) ? (#strings.endsWith(urlFotos, '/') ? urlFotos : urlFotos + '/') : 'http://192.168.0.40:8080/uploads/prendas/'}">
 	<div th:replace="~{includes/plantilla.html::aviso}"></div>
 	<header th:replace="~{includes/plantilla.html::cabecera}"></header>
 	<nav th:replace="~{includes/plantilla.html::menu}"></nav>
 
 	<main>
 		<section class="titulo">
-			<h1 th:text="${nombreGenero}">MUJER</h1>
+			<h1 th:text="${nombreGenero != null and !#strings.isEmpty(nombreGenero)} ? ${nombreGenero} : 'Catálogo'">Catálogo</h1>
 			<span class="contador" th:text="'(' + ${#arrays.length(prendas)} + ')'">(0)</span>
 		</section>
 
 		<article th:if="${f_mensaje}" id="cajaMensajes"><p th:text="${f_mensaje}"></p></article>
+
+		<!-- SUBIDA DE FOTOS AL BACKEND -->
+		<section class="subidaFotos">
+			<h2>Subir foto a una prenda</h2>
+			<form id="formSubirFoto">
+				<div class="campo">
+					<label for="prendaIdUpload">ID Prenda</label>
+					<input type="number" id="prendaIdUpload" name="prendaId" min="1" required>
+				</div>
+
+				<div class="campo">
+					<label for="ordenUpload">Orden (1 a 6)</label>
+					<input type="number" id="ordenUpload" name="orden" value="1" min="1" max="6" required>
+				</div>
+
+				<div class="campo">
+					<label for="archivoUpload">Imagen</label>
+					<input type="file" id="archivoUpload" name="archivo" accept="image/*" required>
+				</div>
+
+				<button type="submit" class="btnNegro">SUBIR FOTO</button>
+			</form>
+			<p id="msgSubida"></p>
+		</section>
 
 		<!-- FILTRO: el genero va oculto, lo marca el boton del menu -->
 		<form id="frmFiltros" class="filtros" th:action="@{/prendas}" method="get">
@@ -57,7 +81,7 @@
 
 			<div class="botonesFiltro">
 				<button type="submit" class="btnNegro">FILTRAR <span>&rarr;</span></button>
-				<a class="btnLimpiar" th:href="@{/prendas(genero=${generoActual})}">Limpiar</a>
+				<a class="btnLimpiar" th:href="@{/prendas}">Limpiar</a>
 			</div>
 		</form>
 
@@ -77,37 +101,44 @@
 
 		<p class="vacio" th:if="${#arrays.isEmpty(prendas)}">No hay prendas con esos filtros.</p>
 
-		
+		<!-- LISTA DE PRENDAS -->
 		<section class="rejilla">
 			<article class="prenda" th:each="p : ${prendas}">
 				<div class="prendaFoto">
 					<img class="prendaImg"
-						th:src="${#lists.isEmpty(p.fotos)} ? @{/img/sin-foto.svg} : ${urlFotos + p.fotos[0].nombre}"
-						th:alt="${p.nombre}" onerror="this.onerror=null;this.src='/img/sin-foto.svg'">
+						th:src="${#lists.isEmpty(p.fotos)} ? @{/img/default.png} : (${#strings.startsWith(p.fotos[0].url, 'http') or #strings.startsWith(p.fotos[0].url, '/')} ? ${p.fotos[0].url} : ${baseFotos + p.fotos[0].url})"
+						th:alt="${p.nombre}" onerror="this.onerror=null;this.src='/img/default.png'">
 					<span class="etiqueta agotado" th:if="${p.stockTotal() == 0}">AGOTADO</span>
 				</div>
 
-				
+				<!-- miniaturas: de 1 a 6 fotos -->
 				<div class="miniaturas" th:if="${#lists.size(p.fotos) > 1}">
 					<button type="button" class="miniatura" th:each="f, it : ${p.fotos}"
-						th:classappend="${it.first} ? 'activa'" th:data-src="${urlFotos + f.nombre}"
+						th:classappend="${it.first} ? 'activa'"
+						th:data-src="${(#strings.startsWith(f.url, 'http') or #strings.startsWith(f.url, '/')) ? f.url : (baseFotos + f.url)}"
 						th:aria-label="'Foto ' + ${it.count}">
-						<img th:src="${urlFotos + f.nombre}" alt="" onerror="this.style.visibility='hidden'">
+						<img th:src="${(#strings.startsWith(f.url, 'http') or #strings.startsWith(f.url, '/')) ? f.url : (baseFotos + f.url)}" alt=""
+							onerror="this.style.visibility='hidden'">
 					</button>
 				</div>
 
 				<div class="prendaInfo">
-					<p class="precio" th:text="${#numbers.formatDecimal(p.precio, 1, 'POINT', 2, 'COMMA')} + ' €'">0,00 €</p>
+					<p class="precio"
+						th:text="${p.precio != null ? #numbers.formatDecimal(p.precio, 1, 'POINT', 2, 'COMMA') : '0,00'} + ' €'">0,00 €</p>
 					<h3 th:text="${p.nombre}">Nombre</h3>
-					<p class="categoria"><span th:text="${p.categoriaId.nombre}"></span> &middot; <span th:text="${p.generoId.nombre}"></span></p>
+					<p class="categoria">
+						<span th:text="${p.categoriaId?.nombre}"></span>
+						<th:block th:if="${p.generoId != null and p.generoId.id != 6}">
+							&middot; <span th:text="${p.generoId.nombre}"></span>
+						</th:block>
+					</p>
 					<p class="descripcion" th:text="${p.descripcion}"></p>
 
-					
 					<div class="tallas">
 						<span class="talla" th:each="s : ${p.stock}"
 							th:classappend="${s.cantidad == null or s.cantidad <= 0} ? 'agotada'"
-							th:text="${s.tallaId.nombre}"
-							th:title="${s.cantidad == null ? 0 : s.cantidad} + ' uds.'">M</span>
+							th:text="${s.tallaId?.nombre}"
+							th:title="${(s.cantidad == null ? 0 : s.cantidad)} + ' uds.'">M</span>
 					</div>
 				</div>
 			</article>
@@ -116,5 +147,54 @@
 
 	<footer th:replace="~{includes/plantilla.html::pie}"></footer>
 	<script th:src="@{/js/prendas.js}"></script>
+	<script th:inline="javascript">
+		const API_FOTOS_UPLOAD = "http://192.168.0.40:8080/api/v1/fotos/upload";
+		const BASE_FOTOS = /*[[${baseFotos}]]*/ "http://192.168.0.40:8080/uploads/prendas/";
+
+		document.getElementById("formSubirFoto").addEventListener("submit", async (e) => {
+			e.preventDefault();
+
+			const msg = document.getElementById("msgSubida");
+			const prendaId = document.getElementById("prendaIdUpload").value;
+			const orden = document.getElementById("ordenUpload").value;
+			const archivoInput = document.getElementById("archivoUpload");
+
+			if (!archivoInput.files || archivoInput.files.length === 0) {
+				msg.textContent = "Selecciona una imagen antes de subir.";
+				return;
+			}
+
+			const formData = new FormData();
+			formData.append("prendaId", prendaId);
+			formData.append("orden", orden);
+			formData.append("archivo", archivoInput.files[0]);
+
+			try {
+				msg.textContent = "Subiendo imagen...";
+				const resp = await fetch(API_FOTOS_UPLOAD, {
+					method: "POST",
+					body: formData
+				});
+
+				const cuerpo = await resp.text();
+				if (!resp.ok) {
+					msg.textContent = "Error (" + resp.status + "): " + cuerpo;
+					return;
+				}
+
+				const fotoGuardada = JSON.parse(cuerpo);
+				const urlFinal = fotoGuardada.url.startsWith("http") || fotoGuardada.url.startsWith("/")
+					? fotoGuardada.url
+					: BASE_FOTOS + fotoGuardada.url;
+
+				msg.innerHTML = 'Foto subida (ID ' + fotoGuardada.id + '). ' +
+					'<a href="' + urlFinal + '" target="_blank">Abrir imagen</a> · ' +
+					'<button type="button" onclick="location.reload()">Recargar catálogo</button>';
+				e.target.reset();
+			} catch (err) {
+				msg.textContent = "Error de conexión con el backend: " + err.message;
+			}
+		});
+	</script>
 </body>
 </html>

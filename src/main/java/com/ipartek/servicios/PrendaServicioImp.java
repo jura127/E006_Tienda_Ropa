@@ -23,14 +23,32 @@ public class PrendaServicioImp implements PrendaServicio {
 	public ResponseEntity<?> buscar(Integer genero, Integer categoria, Integer talla, BigDecimal precioMin,
 			BigDecimal precioMax, String texto, String orden) {
 
-		URI uri = UriComponentsBuilder.fromUriString(URL + "buscar")
-				.queryParamIfPresent("genero", Optional.ofNullable(genero))
-				.queryParamIfPresent("categoria", Optional.ofNullable(categoria))
-				.queryParamIfPresent("talla", Optional.ofNullable(talla))
+		String ordenarPor = orden;
+		String direccion = "asc";
+
+		if ("precio_asc".equalsIgnoreCase(orden)) {
+			ordenarPor = "precio";
+			direccion = "asc";
+		} else if ("precio_desc".equalsIgnoreCase(orden)) {
+			ordenarPor = "precio";
+			direccion = "desc";
+		} else if ("creacion".equalsIgnoreCase(orden)) {
+			ordenarPor = "fechaSalida";
+			direccion = "desc";
+		} else if ("popularidad".equalsIgnoreCase(orden)) {
+			ordenarPor = "visitas";
+			direccion = "desc";
+		}
+
+		URI uri = UriComponentsBuilder.fromUriString(URL + "/buscar")
+				.queryParamIfPresent("generoId", Optional.ofNullable(genero))
+				.queryParamIfPresent("categoriaId", Optional.ofNullable(categoria))
+				.queryParamIfPresent("tallaId", Optional.ofNullable(talla))
 				.queryParamIfPresent("precioMin", Optional.ofNullable(precioMin))
 				.queryParamIfPresent("precioMax", Optional.ofNullable(precioMax))
 				.queryParamIfPresent("texto", Optional.ofNullable(texto).filter(s -> !s.isBlank()))
-				.queryParamIfPresent("orden", Optional.ofNullable(orden))
+				.queryParamIfPresent("ordenarPor", Optional.ofNullable(ordenarPor))
+				.queryParamIfPresent("direccion", Optional.ofNullable(direccion))
 				.build().encode().toUri();
 
 		return restClient.get().uri(uri).retrieve().toEntity(Prenda[].class);
