@@ -1,18 +1,19 @@
 # Tienda de ropa URBANA - Cliente
 
-Este proyecto es el cliente web de la tienda de ropa. Está hecho con Spring Boot y Thymeleaf y no tiene base de datos propia: todos los datos (prendas, categorías, tallas, stock y fotos) los pide a la API REST de la tienda.
+Este proyecto es la parte cliente (la página web) de la tienda de ropa URBANA. Está hecho con Spring Boot y Thymeleaf. No tiene base de datos propia, todo lo que enseña (prendas, categorías, tallas, stock y fotos) lo pide a la API REST de la tienda, así que si la API está apagada la web no muestra nada.
 
-La idea del ejercicio es conectar este cliente a la API de producción y comprobar que todo funciona bien.
+En este ejercicio hay que conectar el cliente a la API de producción y comprobar que todo va bien.
 
 ## Qué necesitas
 
 - Java 17 o superior
-- La API de la tienda funcionando
-- Maven (viene incluido con el proyecto, se usa con `mvnw`)
+- Eclipse con Spring Tools (así lo he hecho yo). Hace falta tener Lombok instalado, si no salen errores rojos en las clases del modelo
+- La API de la tienda encendida
+- Maven no hace falta instalarlo, el proyecto ya lo trae (`mvnw`)
 
 ## Configurar las direcciones de la API
 
-Se hace en `src/main/resources/application.properties`. Hay que poner la IP, el puerto y el nombre de la API en todas las direcciones. Ahora mismo están así:
+Está en `src/main/resources/application.properties`. Hay que cambiar la IP, el puerto y el nombre de la API en todas las líneas. De momento están así:
 
 ```
 url.api.prendas=http://192.168.0.40:8082/API_TIENDA_ROPA/api/v1/prendas
@@ -26,23 +27,33 @@ app.fotos.base-url=http://192.168.0.40:8082/API_TIENDA_ROPA/img/
 app.fotos.upload-url=http://192.168.0.40:8082/API_TIENDA_ROPA/api/v1/fotos/upload
 ```
 
-Las de `url.api` las usa el servidor del cliente. Las dos de `app.fotos` las usa el navegador directamente, así que esa dirección tiene que poder abrirse desde el ordenador de quien mira la web.
+Las que empiezan por `url.api` las usa el servidor del cliente. Las dos de `app.fotos` las usa directamente el navegador, por eso esa dirección tiene que abrirse también desde el ordenador donde estés mirando la web.
 
 ## Cómo abrirlo
 
-1. Comprueba que la API está funcionando abriendo en el navegador la dirección de `url.api.prendas`. Tiene que salir el JSON con las prendas.
-2. Abre una terminal en la carpeta del proyecto y escribe `mvnw spring-boot:run` (en Linux o Mac `./mvnw spring-boot:run`).
-3. Espera a que en la consola salga `Started E006TiendaRopaClienteApplication`.
-4. Abre `http://localhost:8080/` en el navegador.
-5. Para pararlo, `Ctrl + C` en la terminal.
+1. Mira que la API funciona: abre en el navegador la dirección de `url.api.prendas` y tiene que salir el JSON con las prendas.
+2. En Eclipse, importa la carpeta como proyecto Maven (`File > Import > Maven > Existing Maven Projects`) y espera a que termine de descargar las dependencias.
+3. Abre la pestaña Boot Dashboard, busca `E006_Tienda_Ropa_Cliente` y dale al botón de arrancar. Si ya estaba arrancado, click derecho y `Restart`.
+4. En la consola tiene que salir una línea con `Started E006TiendaRopaClienteApplication`. Ahí mismo pone el puerto, normalmente el 8080.
+5. Abre `http://localhost:8080/` en el navegador (con el puerto que te haya salido en la consola).
+6. Para pararlo, el cuadrado rojo de la consola o click derecho y `Stop` en el Boot Dashboard.
+
+Si prefieres la terminal, desde la carpeta del proyecto vale con `mvnw spring-boot:run`.
 
 ## Cómo se usa
 
-Arriba está el menú con Hombre, Mujer, Niña, Niño y Unisex. Dentro de cada uno se pueden filtrar las prendas por texto, categoría, talla y precio, y ordenarlas por popularidad, novedades o precio.
+Arriba hay un menú con Hombre, Mujer, Niña, Niño y Unisex. En cada uno puedes buscar prendas por texto, categoría, talla y precio, y ordenarlas por popularidad, novedades o precio.
 
-Para subir una foto hay que poner el ID de la prenda, el orden (de 1 a 6) y elegir la imagen. Después se pulsa "Recargar catálogo" para verla.
+Para subir una foto pones el ID de la prenda, el orden (del 1 al 6) y eliges la imagen. Después le das a "Recargar catálogo" para verla.
 
+## Si no salen las imágenes
+
+- Mira que en `PrendaControlador` no se añada otra vez `urlFotos` al modelo, porque pisa el valor correcto que ya pone `ConfiguracionGlobal`.
+- En `prendas.js` la imagen por defecto tiene que ser `img.dataset.default`, no `/img/default.png`.
+- Pulsa F12, pestaña Network, y mira la dirección y el error de una foto que falle. Prueba esa misma dirección en otra pestaña.
+- En la base de datos, la columna `url` de las fotos no puede empezar por `/`.
+- Cada vez que cambies código o el `application.properties` hay que reiniciar la aplicación, y luego recargar el navegador con Ctrl+F5.
 
 ## Hecho con
 
-Spring Boot, Thymeleaf, Maven
+Spring Boot, Thymeleaf, Lombok, Maven y Eclipse
