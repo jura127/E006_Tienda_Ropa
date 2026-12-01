@@ -42,13 +42,6 @@ Arriba está el menú con Hombre, Mujer, Niña, Niño y Unisex. Dentro de cada u
 
 Para subir una foto hay que poner el ID de la prenda, el orden (de 1 a 6) y elegir la imagen. Después se pulsa "Recargar catálogo" para verla.
 
-## Si no salen las imágenes
-
-- Comprobar que en `PrendaControlador` no se vuelve a añadir `urlFotos` al modelo, porque pisa el valor bueno que pone `ConfiguracionGlobal`.
-- En `prendas.js` la imagen por defecto tiene que ser `img.dataset.default`, no `/img/default.png`.
-- Abrir F12, pestaña Network, y mirar la dirección y el error de una foto que falle.
-- En la tabla de fotos de la base de datos, la columna `url` no debe empezar por `/`.
-- Después de cualquier cambio hay que parar la aplicación y volver a arrancarla.
 
 ## Hecho con
 
